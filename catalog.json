@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "apps": [
+    {
+      "id": "er-diagrams",
+      "name": "ER Diagrams",
+      "repository": "zanadu777/er-diagrams",
+      "windows_x64": {
+        "asset_pattern": "er-diagrams-{version}-windows-x64.zip",
+        "executable": "er-diagrams.exe",
+        "public_key": "untrusted comment: minisign public key: 20CE7A1F0F578EC7\nRWTHjlcPH3rOIEV1qOAovrV42KLr8TripmMxzZ02jLVywh96JDEa2w4+"
+      }
+    }
+  ]
+}

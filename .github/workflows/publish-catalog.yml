@@ -1,0 +1,48 @@
+name: Sign and publish catalog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - catalog.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Validate catalog JSON
+        run: python -m json.tool catalog.json > /dev/null
+      - name: Sign and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MINISIGN_SECRET_KEY: ${{ secrets.APP_CATALOG_MINISIGN_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$MINISIGN_SECRET_KEY" ]]; then
+            echo "Configure APP_CATALOG_MINISIGN_SECRET_KEY before publishing." >&2
+            exit 1
+          fi
+
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          printf '%s' "$MINISIGN_SECRET_KEY" > "$key_file"
+          cargo run --locked --release --manifest-path tools/catalog-signer/Cargo.toml -- \
+            sign "$key_file" catalog.json catalog.json.minisig
+
+          tag="catalog-latest"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" catalog.json catalog.json.minisig \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" catalog.json catalog.json.minisig \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Signed application catalog" \
+              --notes "Latest signed app catalog assets."
+          fi

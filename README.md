@@ -1,12 +1,14 @@
 # App catalog
 
-Work in progress. This repository will hold the application catalog consumed by
-App Launcher. It does not yet contain a production catalog or signing keys.
+This repository holds the public application catalog consumed by App Launcher.
+Private signing keys are stored as GitHub Actions secrets and must never be
+committed.
 
 The catalog is a UTF-8 JSON file signed as exact bytes using Minisign. Its
-signature is distributed separately. The launcher must obtain the catalog
-verification key through a trusted local configuration, never from the catalog
-itself. An app package is signed separately using that app's own key.
+signature is distributed separately through the `catalog-latest` GitHub
+release. The launcher must obtain the catalog verification key through a
+trusted local configuration, never from the catalog itself. An app package is
+signed separately using that app's own key.
 
 ## Catalog shape
 
@@ -32,6 +34,8 @@ with the complete app public key in Minisign's public-key file format:
 ```
 
 The `{version}` placeholder is replaced with the GitHub release tag, such as
-`v0.1.0`. JSON strings must encode newlines in the public key as `\n`. Create
-and protect signing keys outside the repository. Never commit a private key.
-Publishing, key provisioning, and release discovery are not implemented yet.
+`v0.1.0`. JSON strings must encode newlines in the public key as `\n`. Create separate unencrypted catalog and app-package signing keypairs outside
+the repositories. Never commit a private key. Configure the catalog private
+key as the `APP_CATALOG_MINISIGN_SECRET_KEY` Actions secret; embed its public
+key in the launcher. Push a production `catalog.json` to `main` or run **Sign
+and publish catalog** manually to sign and publish the catalog.
